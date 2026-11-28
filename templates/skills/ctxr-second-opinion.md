@@ -1,6 +1,6 @@
 Get an independent read from models built by different labs before you commit to something you cannot
 cheaply take back, or when your own taste is one vote among several. A second opinion from the same model
-family you are running as mostly repeats you, so this skill sends the work to three or four models from
+family you are running as mostly repeats you, so this skill sends the work to models from
 different families and hands you their answers. `ctxr second-opinion critique` and its `poll`
 sibling do the mechanics: they launch the tools, contain them, time them out, and anonymize what comes
 back. They do not decide anything, and they never carry out what they review. Weighing the answers is your job, and steps 4 and 5 are how.
