@@ -1,6 +1,6 @@
 ---
 name: ctxr-second-opinion
-description: Get an independent critique of a plan, or a poll on a taste call, from three different model families run in parallel, and synthesize their answers without running the plan.
+description: Get an independent critique of a plan, or a poll on a taste call, from three or four different model families run in parallel, and synthesize their answers without running the plan.
 ---
 
 <!-- Owned by contexture — written by `ctxr init`, refreshed by `ctxr update`. Do not edit; add your own skills alongside. -->

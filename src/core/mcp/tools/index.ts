@@ -179,7 +179,7 @@ export function secondOpinionImplementations(ctx: SecondOpinionToolContext): Rec
   return {
     second_opinion_preflight: tool('second_opinion_preflight', 'Check the second-opinion critics', SECOND_OPINION_PREFLIGHT_INPUT_SCHEMA, parsePreflightArgs, STARTS_A_RUN),
     second_opinion_critique: tool('second_opinion_critique', 'Get a second opinion on a plan', SECOND_OPINION_CRITIQUE_INPUT_SCHEMA, parseCritiqueArgs, STARTS_A_RUN),
-    second_opinion_poll: tool('second_opinion_poll', 'Poll three models on a question', SECOND_OPINION_POLL_INPUT_SCHEMA, parsePollArgs, STARTS_A_RUN),
+    second_opinion_poll: tool('second_opinion_poll', 'Poll three or four models on a question', SECOND_OPINION_POLL_INPUT_SCHEMA, parsePollArgs, STARTS_A_RUN),
     second_opinion_result: tool('second_opinion_result', 'Fetch a second opinion', SECOND_OPINION_RESULT_INPUT_SCHEMA, parseResultArgs, READ_ONLY),
   };
 }
