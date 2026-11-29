@@ -164,7 +164,7 @@ Each such critic is one request carrying its prompt and no tools, so it cannot a
 | `ctxr-land` | Merging after review, and reclaiming the worktree |
 | `ctxr-session-capture` | What a finished session produced that is worth keeping |
 | `ctxr-upgrade` | Whether to upgrade the installed CLI now, and asking before it does |
-| `ctxr-second-opinion` | Whether a plan or a taste call needs three different model families, and how to weigh what they say |
+| `ctxr-second-opinion` | Whether a plan or a taste call needs different model families, and how to weigh what they say |
 | `ctxr-research` | How to research a question against real sources — a brief and findings ledger, perspectives, source tiers, contradictions, and every claim verified against a source it opened — with whatever web access the harness has |
 
 One more skill is opt-in. A store gets `ctxr-capture-circleback` only when its `contexture.yaml` declares a `circleback` block, and loses it at the next `ctxr update` once the block is gone:

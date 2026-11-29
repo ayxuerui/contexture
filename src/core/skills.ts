@@ -349,7 +349,7 @@ const SECOND_OPINION: SkillSeed = {
   file: 'ctxr-second-opinion',
   name: 'Second opinion',
   description:
-    'Get an independent critique of a plan, or a poll on a taste call, from three different model families run in parallel, and synthesize their answers without running the plan.',
+    'Get an independent critique of a plan, or a poll on a taste call, from different model families run in parallel, and synthesize their answers without running the plan.',
   body: templateBody('ctxr-second-opinion'),
 };
 
