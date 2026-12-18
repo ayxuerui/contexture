@@ -4,13 +4,13 @@
     "name": "contexture"
   },
   "metadata": {
-    "description": "contexture's plugins for Claude: the skills for working in any contexture store through its connector, and a small plugin for a second opinion on its own."
+    "description": "contexture's plugins: the skills for working in any contexture store through its connector, and a small plugin for a second opinion on its own."
   },
   "plugins": [
     {
       "name": "contexture",
       "source": "./plugins/contexture",
-      "description": "contexture's skills for working in a contexture store from Claude: capture, file into notes, find connections, keep rollups and the mission current, and submit a change for approval. Add your store's connector separately."
+      "description": "contexture's skills for working in a contexture store: capture, file into notes, find connections, keep rollups and the mission current, and submit a change for approval. Add your store's connector separately."
     },
     {
       "name": "contexture-second-opinion",

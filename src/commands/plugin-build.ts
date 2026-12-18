@@ -61,7 +61,7 @@ export async function execute(env: RunEnv, store: Store | null, flags: PluginBui
     built.push(chatgpt);
     mcpUrl = chatgpt.mcpUrl;
   } else if (store !== null) {
-    notices.push("plugin build: this store declares no mcp block, so no ChatGPT plugin was written; contexture's Claude plugins need none.");
+    notices.push("plugin build: this store declares no mcp block, so no ChatGPT plugin was written for it; contexture's own plugins need none.");
   }
 
   const out =

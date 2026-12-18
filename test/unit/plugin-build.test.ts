@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_VENDORED_SKILLS } from '../../src/config/defaults.js';
 import { readConfig } from '../../src/config/load.js';
 import { ExitCode } from '../../src/core/exit-codes.js';
-import { buildChatgptPlugin, buildClaudePlugin, buildServerChatgptPlugin, MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, pluginName, pluginVersion, skillBody } from '../../src/core/plugin/build.js';
+import { buildChatgptPlugin, buildClaudePlugin, buildServerChatgptPlugin, finish, MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, pluginName, pluginVersion, skillBody } from '../../src/core/plugin/build.js';
 import { CONTEXTURE_PLUGIN, definitionProblems, PLUGIN_COMMANDS, PLUGIN_DEFINITIONS, SECOND_OPINION_PLUGIN } from '../../src/core/plugin/commands.js';
 import { renderMcpSkills } from '../../src/core/skills.js';
 
@@ -92,7 +92,7 @@ describe('ctxr plugin build outside any store', () => {
     expect((await readdir(out)).sort()).toEqual(['contexture', 'contexture-claude.zip', 'contexture-second-opinion', 'contexture-second-opinion-claude.zip']);
 
     const dir = path.join(out, 'contexture');
-    expect(await filesUnder(dir)).toEqual(['.claude-plugin/plugin.json', 'LICENSE', 'README.md', ...Object.keys(PLUGIN_COMMANDS).map((c) => `commands/${c}.md`), ...skills.map((s) => `skills/${s.file}/SKILL.md`), ...VENDORED_FILES].sort());
+    expect(await filesUnder(dir)).toEqual(['.claude-plugin/plugin.json', 'LICENSE', 'README.md', ...Object.keys(PLUGIN_COMMANDS).map((c) => `commands/${c}.md`), ...skills.map((s) => `skills/${s.file}/SKILL.md`), 'plugin.json', ...VENDORED_FILES].sort());
     for (const name of DEFAULT_VENDORED_SKILLS) {
       for (const file of ['SKILL.md', 'LICENSE.txt']) {
         expect(await readFile(path.join(dir, 'skills', name, file), 'utf8'), `${name}/${file}`).toBe(await readFile(path.join(REPO, 'templates/vendor', name, file), 'utf8'));
@@ -144,7 +144,7 @@ describe('ctxr plugin build outside any store', () => {
    */
   it('writes the second-opinion plugin with one skill, one command, no MCP server entry and the CLI version', async () => {
     const dir = path.join(tmp.root, 'contexture-plugin', 'contexture-second-opinion');
-    expect(await filesUnder(dir)).toEqual(['.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'commands/ask.md', 'skills/ctxr-second-opinion/SKILL.md']);
+    expect(await filesUnder(dir)).toEqual(['.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'commands/ask.md', 'plugin.json', 'skills/ctxr-second-opinion/SKILL.md']);
     const manifest = await json(path.join(dir, '.claude-plugin/plugin.json'));
     expect(Object.keys(manifest).sort()).toEqual(['author', 'description', 'displayName', 'homepage', 'keywords', 'license', 'name', 'repository', 'version']);
     expect(manifest).toMatchObject({ name: 'contexture-second-opinion', version: CLI_VERSION, author: { name: 'contexture' } });
@@ -165,6 +165,40 @@ describe('ctxr plugin build outside any store', () => {
     expect(readme).toContain('ayxuerui/contexture');
     expect(readme).not.toMatch(/__[A-Z_]+__/);
     for (const [file, content] of buildClaudePlugin(CLI_VERSION, SECOND_OPINION_PLUGIN).files) expect(await readFile(path.join(dir, ...file.split('/')), 'utf8'), file).toBe(content);
+  });
+
+  /** offer-the-plugins-in-chatgpt D1 (harness-portability spec, *The published plugins install in ChatGPT from the same marketplace*). */
+  it('writes the manifest ChatGPT reads beside the one Claude reads, with the same name and version', async () => {
+    for (const definition of PLUGIN_DEFINITIONS) {
+      const dir = path.join(tmp.root, 'contexture-plugin', definition.name);
+      const openai = await json(path.join(dir, 'plugin.json'));
+      const claude = await json(path.join(dir, '.claude-plugin/plugin.json'));
+      expect(openai, definition.name).toMatchObject({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', name: definition.name, version: CLI_VERSION });
+      for (const key of ['name', 'version', 'author', 'homepage', 'repository', 'license', 'keywords']) expect(openai[key], `${definition.name}: ${key}`).toEqual(claude[key]);
+    }
+  });
+
+  /** The same change, *The ChatGPT manifest describes the plugin and ties it to no server*. */
+  it('describes each plugin to ChatGPT without naming Claude, and ties it to no server, app or hook', () => {
+    for (const definition of PLUGIN_DEFINITIONS) {
+      const { files } = buildClaudePlugin(CLI_VERSION, definition);
+      const text = files.get('plugin.json')!;
+      const manifest = JSON.parse(text) as { description: string; extensions: { 'com.openai': { interface: Record<string, string> } } };
+      const shown = manifest.extensions['com.openai'].interface;
+      expect(shown.displayName, definition.name).toBe(definition.displayName);
+      for (const value of [manifest.description, shown.shortDescription, shown.longDescription]) expect(value, definition.name).toMatch(/\S/);
+      expect(text, definition.name).not.toMatch(/claude/i);
+      for (const file of ['plugin.json', '.claude-plugin/plugin.json']) {
+        const keys = Object.keys(JSON.parse(files.get(file)!) as object);
+        expect(keys.filter((key) => /^(mcp|apps?$|hooks)/i.test(key)), `${definition.name}: ${file}`).toEqual([]);
+      }
+      for (const file of ['mcp.json', '.mcp.json', '.app.json']) {
+        expect([...files.keys()], definition.name).not.toContain(file);
+        expect(() => finish('claude', definition.name, CLI_VERSION, [], new Map([[file, '{}']]), 'x.zip')).toThrow(`plugin ${definition.name}: ${file} is a file this plugin may not carry`);
+      }
+    }
+    // A store's archive is the one that carries its connector.
+    expect(() => finish('chatgpt', 'contexture-store', CLI_VERSION, [], new Map([['mcp.json', '{}']]), 'x.zip')).not.toThrow();
   });
 
   it('fails the build naming the plugin and the command when a command opens a skill the plugin does not carry', () => {

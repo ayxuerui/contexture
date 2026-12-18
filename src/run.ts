@@ -763,13 +763,13 @@ export function buildProgram(env: RunEnv): { program: Command; state: { result: 
     });
 
   // serve-the-session-lifecycle-to-chat-apps D7, publish-one-contexture-plugin D1: the chat-app plugins, built from
-  // the MCP render of the owned skills. contexture's Claude plugin needs no store; in a store with `mcp`, its ChatGPT
+  // the MCP render of the owned skills. contexture's own plugins need no store; in a store with `mcp`, its ChatGPT
   // plugin is written too.
-  const pluginCommand = program.command('plugin').description("build contexture's Claude plugin, and a store's ChatGPT plugin with its MCP server");
+  const pluginCommand = program.command('plugin').description("build contexture's plugins for Claude and ChatGPT, and a store's ChatGPT download with its MCP server");
 
   pluginCommand
     .command('build')
-    .description("write contexture's Claude plugin (its skills, no connector) and, inside a store that declares mcp, the store's ChatGPT plugin with its connector, each as a directory and a zip archive")
+    .description("write contexture's plugins for Claude and ChatGPT (its skills, no connector) and, inside a store that declares mcp, the store's ChatGPT download with its connector, each as a directory and a zip archive")
     .option('--out <dir>', 'where to write them (default: .contexture/cache/plugin/ under the store root, or ./contexture-plugin/ outside a store)')
     .action(async (cmdOpts: { out?: string }, cmd: Command) => {
       const { runEnv, jsonMode, root } = deriveRunEnv(env, cmd);
