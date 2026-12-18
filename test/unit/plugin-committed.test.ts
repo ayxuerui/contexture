@@ -32,6 +32,9 @@ describe('the committed plugin', () => {
       expect(await firstDifference(buildClaudePlugin(await packageVersion(), definition), dir), definition.name).toBeNull();
       const manifest = JSON.parse(await readFile(path.join(dir, '.claude-plugin/plugin.json'), 'utf8')) as { name: string; version: string };
       expect(manifest).toMatchObject({ name: definition.name, version: await packageVersion() });
+      // offer-the-plugins-in-chatgpt D2: ChatGPT reads the root manifest, which may not disagree.
+      const openai = JSON.parse(await readFile(path.join(dir, 'plugin.json'), 'utf8')) as { name: string; version: string };
+      expect({ name: openai.name, version: openai.version }, `${definition.name}: plugin.json`).toEqual({ name: manifest.name, version: manifest.version });
     }
   });
 
@@ -108,6 +111,15 @@ describe('the freshness comparison', () => {
     const skill = path.join(second, 'skills/ctxr-second-opinion/SKILL.md');
     await writeFile(skill, `${await readFile(skill, 'utf8')}\nAn edit to the template the plugin never saw.\n`);
     expect(await firstDifference(buildClaudePlugin(CLI_VERSION, SECOND_OPINION_PLUGIN), second)).toBe('skills/ctxr-second-opinion/SKILL.md: differs from the build');
+  });
+
+  it('fails naming the root plugin.json when it is left at another version, or missing (offer-the-plugins-in-chatgpt D1)', async () => {
+    await fresh();
+    const manifest = path.join(copy, 'plugin.json');
+    await writeFile(manifest, (await readFile(manifest, 'utf8')).replace(`"version": "${CLI_VERSION}"`, '"version": "0.0.1"'));
+    expect(await firstDifference(buildClaudePlugin(CLI_VERSION), copy)).toBe('plugin.json: differs from the build');
+    await rm(manifest);
+    expect(await firstDifference(buildClaudePlugin(CLI_VERSION), copy)).toBe('plugin.json: in the build, but missing on disk');
   });
 
   it('fails on the manifest when only the version moves', async () => {

@@ -29,7 +29,7 @@
 <p><code>__MCP_URL__</code></p>
 <ol>
 <li><strong>Claude:</strong> open <strong>Customize</strong>, then <strong>Connectors</strong>. Choose <strong>Add custom connector</strong>, give it the name second opinion, and paste the address above.</li>
-<li><strong>ChatGPT:</strong> the plugin below brings this connector with it. To add the connector on its own, open <strong>Settings</strong>, then <strong>Apps &amp; Connectors</strong>, turn on developer mode under <strong>Advanced settings</strong>, then choose <strong>Create</strong> and paste the address above.</li>
+<li><strong>ChatGPT:</strong> open <code>chatgpt.com/plugins</code>, choose the plus button, then <strong>Add custom MCP server</strong>, give it the name second opinion, and paste the address above. Skip this step if you use the download at the end of this page, which brings the connector with it.</li>
 <li>The first time an app asks for a second opinion, it asks you to sign in.</li>
 </ol>
 <p class="muted">The connector offers four tools, all for the review. It reads no notes and changes nothing.</p>
@@ -43,7 +43,16 @@
 <li>Do not install it beside the <strong>__OTHER_PLUGIN__</strong> plugin: that one carries the same skill, with the skills for working in a store.</li>
 </ol>
 
-<h2>ChatGPT: this server's plugin</h2>
+<h2>ChatGPT: the __PLUGIN_NAME__ plugin</h2>
+<p>It is the same plugin, from the same marketplace. Use the first of these that you can, and add the connector above as well.</p>
+<ol>
+<li><strong>Your workspace has an admin:</strong> ask them to open <strong>Admin</strong>, then <strong>Plugins</strong>, choose <strong>Add</strong>, then <strong>Import marketplace</strong>, and enter <code>https://github.com/__MARKETPLACE__</code>. They do it once for everyone, and ChatGPT checks for changes every day. Then install the <strong>__PLUGIN_NAME__</strong> plugin.</li>
+<li><strong>You use the ChatGPT desktop app or Codex:</strong> run <code>codex plugin marketplace add __MARKETPLACE__</code>, then install the <strong>__PLUGIN_NAME__</strong> plugin with <code>codex plugin add __PLUGIN_NAME__@contexture</code>.</li>
+<li>Keep one copy only. If you uploaded a ChatGPT plugin for this server, remove it after you install from the marketplace, and add the connector above: the uploaded plugin brought its own.</li>
+</ol>
+
+<h2>ChatGPT without the marketplace: this server's download</h2>
+<p>For someone who can use neither route above. This plugin carries the same skill and this server's connector.</p>
 <p><a class="download" href="__CHATGPT_HREF__" download>Download __CHATGPT_ARCHIVE__</a></p>
 <ol>
 <li>If your workspace has an admin, send them the file: an admin uploads a plugin once for the whole workspace.</li>

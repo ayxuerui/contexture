@@ -370,7 +370,16 @@ describe('the MCP surface of ctxr serve (real CLI, fake forge, real signatures)'
         expect(html.body).toContain(`<code>${BASE}/mcp</code>`);
         expect(html.body).toContain('Add custom connector');
         expect(html.body).toContain('developer mode');
-        // ChatGPT: the store's archive, and no Claude archive.
+        // ChatGPT: the marketplace's two routes first, the archive last, and one copy only (offer-the-plugins-in-chatgpt D4).
+        expect(html.body).toContain('<strong>Import marketplace</strong>, and enter <code>https://github.com/ayxuerui/contexture</code>');
+        expect(html.body).toContain('<code>codex plugin marketplace add ayxuerui/contexture</code>');
+        expect(html.body).toContain('<code>codex plugin add contexture@contexture</code>');
+        expect(html.body).toContain('add the connector above as well');
+        expect(html.body).toContain('Add custom MCP server');
+        expect(html.body).toContain('For someone who can use neither route above');
+        expect(html.body).toMatch(/If you uploaded a ChatGPT plugin for this (store|server)[^]*remove it after you install from the marketplace/);
+        expect(html.body.indexOf('-chatgpt.zip"')).toBeGreaterThan(html.body.indexOf('codex plugin add'));
+        // The store's ChatGPT archive, and no Claude archive.
         expect(html.body).toContain('href="/plugin/contexture-store-chatgpt.zip"');
         expect(html.body).not.toContain('claude.zip');
         expect(html.body).not.toContain('Upload plugin');
@@ -421,6 +430,18 @@ describe('the MCP surface of ctxr serve (real CLI, fake forge, real signatures)'
         expect(html.body).toContain(`<code>${BASE}/mcp</code>`);
         expect(html.body).toContain('href="/plugin/contexture-second-opinion-store-chatgpt.zip"');
         expect(html.body).not.toContain('contexture-store-chatgpt.zip');
+        // ChatGPT: the marketplace's two routes first, the archive last, and one copy only (offer-the-plugins-in-chatgpt D4).
+        expect(html.body).toContain('<strong>Import marketplace</strong>, and enter <code>https://github.com/ayxuerui/contexture</code>');
+        expect(html.body).toContain('<code>codex plugin marketplace add ayxuerui/contexture</code>');
+        expect(html.body).toContain('<code>codex plugin add contexture-second-opinion@contexture</code>');
+        expect(html.body).toContain('add the connector above as well');
+        expect(html.body).toContain('Add custom MCP server');
+        expect(html.body).toContain('For someone who can use neither route above');
+        expect(html.body).toMatch(/If you uploaded a ChatGPT plugin for this (store|server)[^]*remove it after you install from the marketplace/);
+        expect(html.body.indexOf('-chatgpt.zip"')).toBeGreaterThan(html.body.indexOf('codex plugin add'));
+        expect(html.body).not.toContain('plugin add contexture@');
+        expect(html.body).not.toContain('Install the <strong>contexture</strong> plugin');
+        expect(html.body).not.toContain('install the <strong>contexture</strong> plugin');
         // The store's own archive carries every skill for a store: not this member's to fetch.
         expect((await http(new URL('/plugin/contexture-store-chatgpt.zip', url).toString(), { headers: member })).status).toBe(404);
 

@@ -1,7 +1,7 @@
 # __DISPLAY_NAME__
 
-contexture's skills for working in a contexture store from Claude. A contexture store is a git repository
-of markdown notes that a group of people keep together. The skills say how to capture material into the
+contexture's skills for working in a contexture store. A contexture store is a git repository of markdown
+notes that a group of people keep together. The skills say how to capture material into the
 store's inbox, file it into notes, find and propose connections between notes, keep rollups and the mission
 current, make a page from the store, and submit a change for someone to approve.
 
@@ -15,20 +15,30 @@ attached, and ask which store you mean when it is unclear.
 The skills name each store setting by a placeholder such as `<inbox path>`. The connector's instructions
 give your store's value for each one, so the same plugin serves every store.
 
-## Commands
+## Commands in Claude
 
-Each command opens one skill, for when you would rather type it than ask in words:
+Claude also offers typed commands. Each one opens one skill, for when you would rather type it than ask in words:
 
 __COMMANDS__
 
 Text after a command is what the skill starts from, as in `/__NAME__:capture` followed by the material.
+In ChatGPT, ask in words, or type `@` and pick the plugin or a skill.
 
-## Updates
+## Install and update
 
-Install `__NAME__` from the `__MARKETPLACE__` marketplace with **Sync automatically** on, and Claude installs
-each new release of contexture's skills on its own. This is version __VERSION__, which matches the ctxr
-release it was built from. If a skill names a step your store's connector does not offer, your store's
-server runs an older ctxr; the skill says so and skips that step.
+Install `__NAME__` from the `__MARKETPLACE__` marketplace.
+
+- **Claude:** open **Customize**, then **Plugins**. Choose **Add**, then **Add marketplace**, and enter
+  `__MARKETPLACE__`. Turn on **Sync automatically**, and Claude installs each new release on its own.
+- **ChatGPT, for a whole workspace:** an admin opens **Admin**, then **Plugins**, chooses **Add**, then
+  **Import marketplace**, and enters `https://github.com/__MARKETPLACE__`. ChatGPT checks it for changes every day.
+- **ChatGPT desktop app or Codex:** run `codex plugin marketplace add __MARKETPLACE__`, then
+  `codex plugin add __NAME__@contexture`. Run `codex plugin marketplace upgrade` to update.
+
+This is version __VERSION__, which matches the ctxr release it was built from. ChatGPT and Codex can also
+pick up a skill changed since that release.
+If a skill names a step your store's connector does not offer, your store's server runs an older ctxr; the
+skill says so and skips that step.
 
 ## License
 

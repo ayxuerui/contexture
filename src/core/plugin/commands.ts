@@ -29,7 +29,7 @@ export function commandMapProblems(commands: Readonly<Record<string, string>>, c
 /**
  * offer-the-second-opinion-on-its-own D6 (harness-portability spec,
  * *contexture publishes a plugin that carries only the second opinion*): one
- * declared plugin. The builder writes each Claude plugin from its definition,
+ * declared plugin. The builder writes each published plugin from its definition,
  * and nothing about a plugin is derived from another's.
  */
 export interface PluginDefinition {
@@ -42,8 +42,11 @@ export interface PluginDefinition {
   commands: Readonly<Record<string, string>>;
   /** Whether it carries the default craft skills, which page-making delegates to, with their licenses. */
   vendored: boolean;
-  /** `templates/plugin/` files: the Claude manifest and README, and the ChatGPT manifest and README. */
-  templates: { manifest: string; readme: string; chatgptManifest: string; chatgptReadme: string };
+  /**
+   * `templates/plugin/` files. The published plugin's: the manifest Claude reads, the root `plugin.json` ChatGPT
+   * reads (offer-the-plugins-in-chatgpt D1), and the README. A store's or server's ChatGPT archive's: its manifest and README.
+   */
+  templates: { manifest: string; openaiManifest: string; readme: string; chatgptManifest: string; chatgptReadme: string };
   /** The ChatGPT plugin's name for a store or server, from the slug of its name. */
   chatgptName(slug: string): string;
 }
@@ -54,7 +57,7 @@ export const CONTEXTURE_PLUGIN: PluginDefinition = {
   skills: null,
   commands: PLUGIN_COMMANDS,
   vendored: true,
-  templates: { manifest: 'claude-plugin.json', readme: 'README.md', chatgptManifest: 'chatgpt-plugin.json', chatgptReadme: 'chatgpt-README.md' },
+  templates: { manifest: 'claude-plugin.json', openaiManifest: 'openai-plugin.json', readme: 'README.md', chatgptManifest: 'chatgpt-plugin.json', chatgptReadme: 'chatgpt-README.md' },
   chatgptName: (slug) => `contexture-${slug}`,
 };
 
@@ -74,6 +77,7 @@ export const SECOND_OPINION_PLUGIN: PluginDefinition = {
   vendored: false,
   templates: {
     manifest: 'second-opinion-plugin.json',
+    openaiManifest: 'second-opinion-openai-plugin.json',
     readme: 'second-opinion-README.md',
     chatgptManifest: 'second-opinion-chatgpt-plugin.json',
     chatgptReadme: 'second-opinion-chatgpt-README.md',
@@ -81,7 +85,7 @@ export const SECOND_OPINION_PLUGIN: PluginDefinition = {
   chatgptName: (slug) => `contexture-second-opinion-${slug}`,
 };
 
-/** Every Claude plugin `ctxr plugin build` writes and the marketplace lists, in that order. */
+/** Every published plugin `ctxr plugin build` writes and the marketplace lists, in that order. */
 export const PLUGIN_DEFINITIONS: readonly PluginDefinition[] = [CONTEXTURE_PLUGIN, SECOND_OPINION_PLUGIN];
 
 /** Each problem in a list of definitions, named with its plugin: a command whose skill the plugin does not carry, or a skill nothing renders. */

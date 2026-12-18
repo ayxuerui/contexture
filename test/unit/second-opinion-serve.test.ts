@@ -461,6 +461,18 @@ describe('ctxr second-opinion serve (real CLI, real signatures, stub model CLIs)
     expect(body).toContain(`<code>${BASE}/mcp</code>`);
     expect(body).toContain('href="/plugin/contexture-second-opinion-opinion-example-test-chatgpt.zip"');
     expect(body).not.toMatch(/__[A-Z_]+__/);
+    // ChatGPT: the marketplace's two routes first, the archive last, and one copy only (offer-the-plugins-in-chatgpt D4).
+    expect(body).toContain('<strong>Import marketplace</strong>, and enter <code>https://github.com/ayxuerui/contexture</code>');
+    expect(body).toContain('<code>codex plugin marketplace add ayxuerui/contexture</code>');
+    expect(body).toContain('<code>codex plugin add contexture-second-opinion@contexture</code>');
+    expect(body).toContain('add the connector above as well');
+    expect(body).toContain('Add custom MCP server');
+    expect(body).toContain('For someone who can use neither route above');
+    expect(body).toMatch(/If you uploaded a ChatGPT plugin for this (store|server)[^]*remove it after you install from the marketplace/);
+    expect(body.indexOf('-chatgpt.zip"')).toBeGreaterThan(body.indexOf('codex plugin add'));
+    expect(body).not.toContain('plugin add contexture@');
+    expect(body).not.toContain('Install the <strong>contexture</strong> plugin');
+    expect(body).not.toContain('install the <strong>contexture</strong> plugin');
     expect((await http(new URL('/plugin', server.url).toString(), { headers: member })).status).toBe(200);
     expect((await http(new URL('/plugin/contexture-store-chatgpt.zip', server.url).toString(), { headers: member })).status).toBe(404);
     expect((await http(page, { method: 'POST', headers: member, body: '' })).status).toBe(405);

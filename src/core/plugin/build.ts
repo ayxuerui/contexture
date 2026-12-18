@@ -27,10 +27,13 @@ import { createZip } from './zip.js';
  * Its version is the CLI's, so a member's marketplace installs a new copy
  * exactly at a release (D3). The repository commits it under `plugins/contexture/`.
  *
- * The ChatGPT plugin stays the store's (serve-the-session-lifecycle-to-chat-apps
- * D7): ChatGPT has no marketplace on a personal plan, so it is the store's zip
- * from `/plugin/`, carrying the same skills and one remote MCP server entry at
- * `serve.base_url` + `/mcp`.
+ * offer-the-plugins-in-chatgpt D1: ChatGPT installs that same plugin from the
+ * same marketplace, so each published plugin also carries a root `plugin.json`,
+ * the manifest ChatGPT reads, written from the same definition and version.
+ *
+ * A store's ChatGPT archive (serve-the-session-lifecycle-to-chat-apps D7) is for
+ * a member who can use no marketplace: the zip from `/plugin/`, carrying the
+ * same skills and one remote MCP server entry at `serve.base_url` + `/mcp`.
  *
  * Neither carries a credential (sign-in is the server's own OAuth with dynamic
  * client registration), a variable in an address, a hook, a local server or a
@@ -247,10 +250,19 @@ function thirdPartyNames(): string {
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`;
 }
 
-function finish(target: PluginTarget, name: string, version: string, skills: string[], files: Map<string, string>, archiveName: string): BuiltPlugin {
+/**
+ * offer-the-plugins-in-chatgpt D3: what ties a plugin to a server or an app. A
+ * published plugin serves every store, and ChatGPT may offer one that declares
+ * a server on the desktop only. A store's archive carries `mcp.json`, its connector.
+ */
+const PUBLISHED_PLUGIN_REFUSES: readonly string[] = ['mcp.json', '.app.json'];
+
+export function finish(target: PluginTarget, name: string, version: string, skills: string[], files: Map<string, string>, archiveName: string): BuiltPlugin {
   for (const file of files.keys()) {
     // A Claude plugin with a top-level bin/ is refused at upload, and neither app runs a hook from a plugin we ship.
-    if (file === 'bin' || file.startsWith('bin/') || file.startsWith('hooks/') || file === '.mcp.json') throw new Error(`plugin file ${file} is one this plugin may not carry`);
+    if (file === 'bin' || file.startsWith('bin/') || file.startsWith('hooks/') || file === '.mcp.json' || (target === 'claude' && PUBLISHED_PLUGIN_REFUSES.includes(file))) {
+      throw new Error(`plugin ${name}: ${file} is a file this plugin may not carry`);
+    }
   }
   // Sorted by path, so the archive and a directory comparison never depend on insertion order.
   const sorted = new Map([...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
@@ -266,8 +278,9 @@ function finish(target: PluginTarget, name: string, version: string, skills: str
 }
 
 /**
- * publish-one-contexture-plugin D1, D3: a Claude plugin, read from nothing but
- * the package. `cliVersion` is the version it carries, the CLI's.
+ * publish-one-contexture-plugin D1, D3: a published plugin, read from nothing but
+ * the package. `cliVersion` is the version it carries, the CLI's, in the manifest
+ * Claude reads and in the root one ChatGPT reads.
  * offer-the-second-opinion-on-its-own D6: the definition says which skills,
  * commands and templates; contexture's own is the default.
  */
@@ -279,6 +292,7 @@ export function buildClaudePlugin(cliVersion: string, definition: PluginDefiniti
   const commands = Object.entries(definition.commands).map(([command, skill]) => `- \`/${definition.name}:${command}\` opens \`${skill}\``);
   const tree = new Map([
     ['.claude-plugin/plugin.json', jsonDocument(definition.templates.manifest, values)],
+    ['plugin.json', jsonDocument(definition.templates.openaiManifest, values)],
     ['README.md', fillPluginTemplate(definition.templates.readme, { ...values, COMMANDS: commands.join('\n'), THIRD_PARTY: thirdPartyNames() })],
     ['LICENSE', packageFile('LICENSE')],
     ...files,

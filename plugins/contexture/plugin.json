@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "contexture",
+  "version": "0.47.0",
+  "description": "contexture's skills for working in a contexture store: capture material, file it into notes, find and propose connections, keep rollups and the mission current, and submit a change for approval. Add your store's connector separately.",
+  "author": {
+    "name": "contexture",
+    "url": "https://github.com/ayxuerui/contexture"
+  },
+  "homepage": "https://github.com/ayxuerui/contexture#connecting-chat-apps-mcp",
+  "repository": "https://github.com/ayxuerui/contexture",
+  "license": "MIT",
+  "keywords": [
+    "contexture",
+    "knowledge-base",
+    "notes",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "contexture",
+        "shortDescription": "Skills for working in a contexture store",
+        "longDescription": "A contexture store is a git repository of notes that a group of people keep together. These skills say how to capture material, file it into notes, find connections, keep rollups and the mission current, make a page, and submit a change for approval. Add your store's connector separately, at the address its connect page gives.",
+        "developerName": "contexture",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/ayxuerui/contexture"
+      }
+    }
+  }
+}
